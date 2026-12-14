@@ -1,0 +1,21 @@
+name: Repository security
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 安装校验过的扫描器并检查完整历史
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'gitleaks.zip'
+          Invoke-WebRequest https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_windows_x64.zip -OutFile $archive
+          python -I scripts/guard.py install --archive $archive
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -I scripts/guard.py history

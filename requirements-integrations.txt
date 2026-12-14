@@ -1,0 +1,5 @@
+# 增量集成依赖；建议在独立虚拟环境安装，基础工作台不依赖这些包启动。
+-r requirements.txt
+pydantic-ai-slim[openai]==1.107.12
+scikit-rf==1.13.0
+optuna==4.9.0
